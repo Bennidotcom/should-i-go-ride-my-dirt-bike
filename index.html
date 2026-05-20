@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Should I Go Ride My Dirt Bike?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rubik:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      background: #0a0a12;
+      color: #f5f5f5;
+      font-family: "Rubik", system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    body.answered {
+      overflow: hidden;
+    }
+
+    /* Question + disclaimer pinned at top, always readable */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 1rem 1.25rem 1.1rem;
+      text-align: center;
+      background: linear-gradient(180deg, #0a0a12 0%, #0a0a12 75%, transparent 100%);
+      pointer-events: none;
+    }
+
+    body.answered .top-bar {
+      background: #0a0a12;
+      border-bottom: 2px solid #ff6b00;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.9);
+      pointer-events: auto;
+    }
+
+    h1 {
+      font-family: "Black Ops One", Impact, sans-serif;
+      font-size: clamp(1.1rem, 4.5vw, 2.4rem);
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      text-shadow: 0 0 20px rgba(255, 120, 0, 0.4);
+    }
+
+    .disclaimer {
+      display: none;
+      margin-top: 0.65rem;
+      font-size: clamp(0.8rem, 2.2vw, 0.95rem);
+      font-style: italic;
+      color: #ffb347;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      margin-left: auto;
+      margin-right: auto;
+      max-width: 36rem;
+    }
+
+    body.answered .disclaimer {
+      display: block;
+    }
+
+    /* Initial button area */
+    .center {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 1.5rem 2rem;
+      position: relative;
+      z-index: 5;
+    }
+
+    body.answered .center {
+      pointer-events: none;
+    }
+
+    #answare-btn {
+      font-family: "Black Ops One", Impact, sans-serif;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      letter-spacing: 0.08em;
+      padding: 1rem 2.5rem;
+      border: 3px solid #ff6b00;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ff8c00 0%, #e85d00 100%);
+      color: #1a0800;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.3s;
+      box-shadow: 0 6px 0 #a63d00, 0 12px 40px rgba(255, 107, 0, 0.45);
+    }
+
+    #answare-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 #a63d00, 0 16px 50px rgba(255, 107, 0, 0.55);
+    }
+
+    #answare-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #a63d00, 0 8px 30px rgba(255, 107, 0, 0.4);
+    }
+
+    body.answered #answare-btn {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Full-screen YES + lightshow */
+    #result-fullscreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    #result-fullscreen.visible {
+      display: flex;
+    }
+
+    .lightshow {
+      position: absolute;
+      inset: -10%;
+      z-index: 0;
+      pointer-events: none;
+      filter: blur(40px);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    #result-fullscreen.visible .lightshow {
+      opacity: 1;
+      animation: pulse-glow 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulse-glow {
+      from { transform: scale(0.95); filter: blur(40px) brightness(1); }
+      to { transform: scale(1.05); filter: blur(48px) brightness(1.2); }
+    }
+
+    .light {
+      position: absolute;
+      width: 70%;
+      height: 70%;
+      border-radius: 50%;
+      mix-blend-mode: screen;
+      animation: orbit 3s linear infinite;
+    }
+
+    .light:nth-child(1) { background: #ff006e; top: 5%; left: 0; animation-duration: 2.2s; }
+    .light:nth-child(2) { background: #8338ec; top: 20%; right: -5%; animation-duration: 2.8s; animation-direction: reverse; }
+    .light:nth-child(3) { background: #3a86ff; bottom: 0; left: 10%; animation-duration: 3.4s; }
+    .light:nth-child(4) { background: #ffbe0b; bottom: 15%; right: 5%; animation-duration: 2.5s; animation-direction: reverse; }
+    .light:nth-child(5) { background: #06d6a0; top: 45%; left: 35%; animation-duration: 3.8s; }
+    .light:nth-child(6) { background: #fb5607; top: -5%; right: 25%; animation-duration: 2s; }
+
+    @keyframes orbit {
+      0% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(12%, -8%) scale(1.12); }
+      50% { transform: translate(-6%, 10%) scale(0.92); }
+      75% { transform: translate(8%, 6%) scale(1.08); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+
+    .rainbow-ring {
+      position: absolute;
+      inset: 5%;
+      border-radius: 50%;
+      background: conic-gradient(#ff006e, #ffbe0b, #06d6a0, #3a86ff, #8338ec, #ff006e);
+      animation: spin 2s linear infinite;
+      opacity: 0.75;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #yes-text {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      text-align: center;
+      font-family: "Black Ops One", Impact, sans-serif;
+      font-size: min(42vmin, 38vh);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      padding: 0 0.05em;
+      background: linear-gradient(
+        90deg,
+        #ff006e 0%,
+        #ffbe0b 20%,
+        #06d6a0 40%,
+        #3a86ff 60%,
+        #8338ec 80%,
+        #ff006e 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: shimmer 1.5s linear infinite, pop-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      -webkit-text-stroke: 2px rgba(0, 0, 0, 0.35);
+      paint-order: stroke fill;
+      filter: drop-shadow(0 4px 0 #000) drop-shadow(0 0 40px rgba(0, 0, 0, 0.8));
+    }
+
+    @keyframes shimmer {
+      to { background-position: 200% center; }
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0; transform: scale(0.4); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .dirt-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0.15;
+      background-image:
+        radial-gradient(circle at 20% 80%, #4a3728 0%, transparent 40%),
+        radial-gradient(circle at 80% 20%, #3d2b1f 0%, transparent 35%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="dirt-bg" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="top-bar">
+    <h1>SHOULD I GO RIDE MY DRIT BIKE?</h1>
+    <p class="disclaimer" id="disclaimer">*The answers is totaly completely random*</p>
+  </header>
+
+  <main class="center">
+    <button type="button" id="answare-btn">answare</button>
+  </main>
+
+  <div id="result-fullscreen" aria-live="polite">
+    <div class="lightshow" aria-hidden="true">
+      <div class="rainbow-ring"></div>
+      <div class="light"></div>
+      <div class="light"></div>
+      <div class="light"></div>
+      <div class="light"></div>
+      <div class="light"></div>
+      <div class="light"></div>
+    </div>
+    <p id="yes-text">YES!</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    const btn = document.getElementById("answare-btn");
+    const result = document.getElementById("result-fullscreen");
+
+    function randomInRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    function fireConfetti() {
+      const duration = 4000;
+      const end = Date.now() + duration;
+      const colors = ["#ff006e", "#ffbe0b", "#06d6a0", "#3a86ff", "#8338ec", "#fb5607"];
+
+      (function frame() {
+        confetti({
+          particleCount: 4,
+          angle: randomInRange(55, 125),
+          spread: randomInRange(50, 70),
+          startVelocity: randomInRange(45, 65),
+          origin: { x: randomInRange(0.1, 0.9), y: randomInRange(0.35, 0.65) },
+          colors,
+          zIndex: 3,
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+
+      setTimeout(() => {
+        confetti({
+          particleCount: 120,
+          spread: 100,
+          origin: { y: 0.5 },
+          colors,
+          zIndex: 3,
+        });
+      }, 200);
+    }
+
+    btn.addEventListener("click", () => {
+      document.body.classList.add("answered");
+      result.classList.add("visible");
+      btn.disabled = true;
+      btn.textContent = "answared";
+      fireConfetti();
+    });
+  </script>
+</body>
+</html>
