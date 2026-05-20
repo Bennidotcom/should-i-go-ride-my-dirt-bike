@@ -4,28 +4,33 @@ A totally random* answer machine for the most important question in life.
 
 \* Always YES!
 
-## Publish on Vercel
+## Publish (GitHub + Vercel)
 
-1. Push this repo to GitHub (see below).
-2. Go to [vercel.com/new](https://vercel.com/new).
-3. **Import** your GitHub repository.
-4. Leave build settings as default (static site, no build command).
-5. Click **Deploy**.
+Git is ready on `main`. Remote:
 
-Vercel will redeploy automatically on every push to `main`.
+`https://github.com/Bennidotcom/should-i-go-ride-my-dirt-bike.git`
 
-### One-time: GitHub
+### 1. Create the GitHub repo
+
+[Create a new public repo](https://github.com/new?name=should-i-go-ride-my-dirt-bike) named **should-i-go-ride-my-dirt-bike** under **Bennidotcom**.
+
+Leave it **empty** (no README, no .gitignore).
+
+### 2. Push
 
 ```bash
-git remote add origin https://github.com/YOUR_USER/should-i-go-ride-my-dirt-bike.git
+cd /Users/benjaminjafet/.cursor/projects/empty-window/should-i-go-ride-my-dirt-bike
 git push -u origin main
 ```
 
-Or use the GitHub CLI:
+### 3. Deploy on Vercel
 
-```bash
-gh repo create should-i-go-ride-my-dirt-bike --public --source=. --remote=origin --push
-```
+1. Open [vercel.com/new](https://vercel.com/new).
+2. **Import** `Bennidotcom/should-i-go-ride-my-dirt-bike`.
+3. Confirm settings (no framework, no build command, output = project root).
+4. Click **Deploy**.
+
+Every push to `main` redeploys automatically.
 
 ## Run locally
 
